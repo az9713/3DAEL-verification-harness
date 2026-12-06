@@ -1,6 +1,13 @@
 # 3DAEL v0.2 verification harness (proposed v0.2.1)
 
-A standalone, non-mutating verification bundle for [3DAEL lab.html](https://github.com/az9713/3dael/blob/main/lab.html). Original Git blob SHA-1: `3a6e058f92a2c85e08354b6d5f3c9d31ba90cba5`. `lab.original.html` is byte-identical to the fetched GitHub blob; `lab.candidate.html` is the locally patched implementation. No repository write was performed.
+A standalone, non-mutating verification bundle for [3DAEL lab.html](https://github.com/az9713/3dael/blob/main/lab.html). Original Git blob SHA-1: `3a6e058f92a2c85e08354b6d5f3c9d31ba90cba5`. `lab.original.html` is byte-identical to the fetched GitHub blob; `lab.candidate.html` is the locally patched implementation. No write was performed to the original 3DAEL repository. This separate repository contains the verification implementation.
+
+## Project links
+
+- [Original 3DAEL repository](https://github.com/az9713/3dael) · [Live vocabulary handbook](https://az9713.github.io/3dael/)
+- [Verification report source](index.html) · [Intended GitHub Pages URL](https://az9713.github.io/3DAEL-verification-harness/) (deployment not verified)
+- [Recorded results](RESULTS.md) · [Evidence index](evidence/index.html) · [Publication status](publication-status.html)
+- [Proposed upstream CI workflow](proposed-ci/3dael-verification.yml)
 
 ## Quick start (Git Bash, Linux, macOS)
 
@@ -75,9 +82,9 @@ Copy the bundle to `verification/` in a local clone, then place `.github/workflo
 
 - `lab.original.html`, `lab.candidate.html`, `proposed.patch`, `tools/build_candidate.py`
 - `tests/conftest.py`, `tests/test_lab.py`, `tests/test_visual_real.py`, `fixtures/`
-- `requirements.txt`, `pytest.ini`, `.github/workflows/3dael-verification.yml`
+- `requirements.txt`, `pytest.ini`, `proposed-ci/3dael-verification.yml`
 - `RESULTS.md` and `evidence/` (actual execution records, labeled by mode)
 
 ## Publication status
 
-This repository is the independent verification harness for [3DAEL](https://github.com/az9713/3dael). The report is `index.html`. The original full local release contains binary screenshots and the archive; the remote copy may be incomplete until those assets are transferred. See the publication report for actual test limitations.
+This repository is the independent verification harness for [3DAEL](https://github.com/az9713/3dael). The report is `index.html`. The original full local release contains binary screenshots and the archive; the remote copy does not contain those binary assets or all original raw evidence. The core runnable harness is published, and selected original evidence is available. See the publication report for actual test limitations.

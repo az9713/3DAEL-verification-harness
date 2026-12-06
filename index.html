@@ -1,0 +1,308 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3DAEL Verification Harness | v0.2.1</title><style>*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}body{margin:0;background:#0b1220;color:#e2e8f0;font:16px/1.65 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:36px 24px 72px}nav{display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid #334155;padding-bottom:18px;font-size:14px}a{color:#5eead4;overflow-wrap:anywhere}a:hover{text-decoration:none}h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.04em;line-height:1.12;margin:38px 0 20px}h2{font-size:1.55rem;color:#99f6e4;margin:48px 0 14px;border-bottom:1px solid #334155;padding-bottom:8px}h3{font-size:1.15rem}p{margin:12px 0}table{border-collapse:collapse;width:100%;margin:20px 0;font-size:.94rem}th,td{border-bottom:1px solid #334155;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#18263b;color:#cbd5e1}tr:nth-child(even){background:#101a2a}pre{background:#101a2a;border:1px solid #334155;border-radius:9px;padding:16px;overflow:auto;font:14px/1.55 ui-monospace,monospace}code{font-family:ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}.diagram,.node{background:#111e30;border:1px solid #334155;border-radius:12px;padding:18px;margin:18px 0}.diagram .node{margin:0}.arrow{text-align:center;font-size:1.7rem;color:#94a3b8}.pair,.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.blocks{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.block{padding:12px;background:#164e4a;border-radius:6px;text-align:center;font-weight:700}.block.b{background:#334155}.block span{font-size:.75rem;font-weight:400}.muted{color:#a3b3c8}.good{color:#6ee7b7}.bad{color:#fca5a5}.equation{padding:18px;background:#101b2c;text-align:center;border-radius:8px;font-family:Georgia,serif;font-size:1.18rem;overflow-wrap:anywhere}.barrow{display:grid;grid-template-columns:80px 1fr 74px;align-items:center;gap:8px;margin:8px 0}.track{background:#243248;border-radius:4px;height:20px;overflow:hidden}.track i{display:block;height:100%;background:#249e91;border-radius:4px}.track .stall{background:#c18b46}.stack{display:flex;height:10px;overflow:hidden;border-radius:5px}.stack i{height:100%}.node h3{font-size:1.7rem;margin:5px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.gallery figure{margin:0;padding:10px;background:#111e30;border-radius:8px}.gallery img{width:100%;height:auto;display:block}.gallery figcaption{font-size:.8rem;overflow-wrap:anywhere}footer{margin-top:48px;padding-top:16px;border-top:1px solid #334155;color:#a3b3c8} @media(max-width:600px){main{padding:20px 12px 48px}.blocks{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:7px;font-size:.83rem}.pair{grid-template-columns:1fr}.barrow{grid-template-columns:66px 1fr 65px;font-size:.85rem}}</style></head><body><main><nav><a href="https://github.com/az9713/3dael">Original 3DAEL repository</a><a href="https://az9713.github.io/3dael/">Live vocabulary handbook</a><a href="https://github.com/az9713/3DAEL-verification-harness">Verification repository</a><a href="evidence/index.html">Evidence</a><a href="archives/3dael-verification-v0.2.1.zip">Download ZIP</a></nav><h1>3DAEL v0.2 — Automated Verification Harness</h1>
+<p>The objective is to evolve <a href="https://github.com/az9713/3dael">3DAEL</a> from an interactive vocabulary laboratory into a reproducible 3D artifact evaluation framework, with automated regression detection and machine-readable experimental evidence.</p>
+<p>The actual <code>lab.html</code> source on the <code>main</code> branch was inspected, identified by Git blob <code>3a6e058f92a2c85e08354b6d5f3c9d31ba90cba5</code>.</p>
+<table>
+<thead>
+<tr>
+  <th>Finding</th>
+  <th>Severity</th>
+  <th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Stale judgment export</td>
+  <td>High</td>
+  <td>An unjudged trial can export a previous trial's judgment</td>
+</tr>
+<tr>
+  <td>Shared frame-pacing measurement</td>
+  <td>High</td>
+  <td>Performance differences cannot be attributed independently to A or B</td>
+</tr>
+<tr>
+  <td>Absence of unique trial identifiers</td>
+  <td>Medium</td>
+  <td>Weak experimental provenance</td>
+</tr>
+<tr>
+  <td>No automated regression suite in the inspected laboratory file</td>
+  <td>Medium</td>
+  <td>Behavioral regressions can go undetected</td>
+</tr>
+</tbody>
+</table>
+<p>All implementation changes are supplied separately. No changes were made to the original 3DAEL repository.</p>
+<h2>1. Stale-export defect: reproduced in Chromium</h2>
+<p>The original implementation selects a judgment using this condition:</p>
+<pre><code class="language-javascript">trial: history.at(-1)?.criterion === selected()[0]
+    ? history.at(-1)
+    : null
+</code></pre>
+<p>The problem is that <strong>criterion identity is not trial identity</strong>.</p>
+<div class="diagram"><div class="node"><strong>TRIAL 1 · GEO-01</strong><p>Defect A · user votes B · correct</p><span class="good">Judgment saved</span></div><div class="arrow">↓</div><div class="node"><strong>TRIAL 2 · GEO-01</strong><p>Defect B · no vote yet</p>User exports JSON</div><div class="arrow">↓</div><div class="pair"><div class="node bad"><strong>ORIGINAL — FAIL</strong><p>Exports Trial 1 vote</p>Wrong provenance</div><div class="node good"><strong>CANDIDATE — PASS</strong><p>Exports null</p>Correct provenance</div></div></div>
+
+<p>The automated test reproduced precisely this failure. The candidate instead maintains a monotonically increasing session-local <code>trialId</code> and an explicit <code>currentJudgment</code>.</p>
+<div class="equation">J<sub>current</sub> ≠ ∅ ⇒ J<sub>current</sub>.trialId = currentTrialId</div>
+
+<p>Starting a new trial clears the current judgment without deleting historical judgments.</p>
+<p>The regression suite also discovered another issue not specified in the original request: <strong>horizontal overflow at a 390-pixel mobile viewport</strong>. A responsive CSS correction was added to the proposed candidate, and its focused regression test passes.</p>
+<h2>2. Independent frame-pacing experiment</h2>
+<p>The original experiment measures:</p>
+<div class="equation">Δt<sub>shared</sub> ≈ T<sub>A</sub> + T<sub>B</sub> + T<sub>stall</sub> + T<sub>scheduling</sub></div>
+
+<p>It cannot establish which viewport caused the performance degradation. The redesigned experiment uses randomized, sequential crossover measurement.</p>
+<div class="diagram"><strong>Candidate measurement protocol · example randomized order ABBA</strong><div class="blocks"><div class="block a">A<br><span>20 warm-up · 60 measured</span></div><div class="block b">B<br><span>20 warm-up · 60 measured</span></div><div class="block b">B<br><span>20 warm-up · 60 measured</span></div><div class="block a">A<br><span>20 warm-up · 60 measured</span></div></div><div class="pair"><div><strong>120 samples</strong><p>Viewport A</p></div><div><strong>120 samples</strong><p>Viewport B</p></div></div><p>Only the designated viewport renders during each measurement block. The alternate randomized order is BAAB.</p></div>
+
+<p>The implementation controls viewport dimensions, camera state, sample count and warm-up periods. It injects the 28 ms CPU stall exclusively into the designated defective viewport, every fifth render.</p>
+<p>Each export contains raw frame intervals, CPU-side render durations, measurement order, trial identity, and per-side p50 and p95 statistics.</p>
+<h3>Actual experimental results</h3>
+<p>The following values were obtained during the completed Chromium runs using the Three.js test double.</p>
+<div class="diagram"><strong>95th-percentile frame interval</strong><p class="muted">Milliseconds · offline browser experiment</p><p>Run 1 — defect A</p><div class="barrow"><span>Baseline</span><div class="track"><i style="width:50.57%"></i></div><b>17.7 ms</b></div><div class="barrow"><span>Defect</span><div class="track"><i class="stall" style="width:81.43%"></i></div><b>28.5 ms</b></div><p>Run 2 — defect B</p><div class="barrow"><span>Baseline</span><div class="track"><i style="width:50.86%"></i></div><b>17.8 ms</b></div><div class="barrow"><span>Defect</span><div class="track"><i class="stall" style="width:81.43%"></i></div><b>28.5 ms</b></div><p class="muted">Actual browser timing with injected CPU stalls. Not a WebGL or GPU performance benchmark.</p></div>
+
+<table>
+<thead>
+<tr>
+  <th>Measurement</th>
+  <th style="text-align:right">Run 1</th>
+  <th style="text-align:right">Run 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Baseline frame p95</td>
+  <td style="text-align:right">17.7 ms</td>
+  <td style="text-align:right">17.8 ms</td>
+</tr>
+<tr>
+  <td>Defect frame p95</td>
+  <td style="text-align:right">28.5 ms</td>
+  <td style="text-align:right">28.5 ms</td>
+</tr>
+<tr>
+  <td>Baseline CPU p95</td>
+  <td style="text-align:right">0.1 ms</td>
+  <td style="text-align:right">0.1 ms</td>
+</tr>
+<tr>
+  <td>Defect CPU p95</td>
+  <td style="text-align:right">28.0 ms</td>
+  <td style="text-align:right">28.1 ms</td>
+</tr>
+<tr>
+  <td>Samples per side</td>
+  <td style="text-align:right">120</td>
+  <td style="text-align:right">120</td>
+</tr>
+<tr>
+  <td>Measurement contract</td>
+  <td style="text-align:right">Pass</td>
+  <td style="text-align:right">Pass</td>
+</tr>
+</tbody>
+</table>
+<p>This demonstrates that the redesigned scheduling and instrumentation can distinguish the injected CPU stall under the tested conditions. It does <strong>not</strong> establish actual Three.js rendering throughput or GPU-level isolation.</p>
+<h2>3. Verification coverage across all 12 dimensions</h2>
+<p>Every dimension is tested twice, with the injected defect assigned to A and then B.</p>
+<table>
+<thead>
+<tr>
+  <th>Dimension</th>
+  <th>Automated verification oracle</th>
+  <th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Geometry</td>
+  <td>Sphere tessellation: 48×32 versus 7×5</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Materials</td>
+  <td>Roughness: 0.65 versus 0.04</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Lighting</td>
+  <td>Shadow casting enabled versus disabled</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Composition</td>
+  <td>Camera distance and framing parameters</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Art direction</td>
+  <td>Material palette consistency</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Spatial coherence</td>
+  <td>Object-to-floor separation</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Animation</td>
+  <td>Continuous motion versus discontinuous jumps</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Physical fidelity</td>
+  <td>Analytic ballistic trajectory</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Interactivity</td>
+  <td>Color selector and object-state synchronization</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>UI and UX</td>
+  <td>Obstructive overlay visibility</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Performance</td>
+  <td>Independent measurement scheduling and attribution</td>
+  <td>Pass</td>
+</tr>
+<tr>
+  <td>Prompt adherence</td>
+  <td>Required scene object count</td>
+  <td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p>These passes establish application logic and scene-construction correctness in test-double mode, not the subjective visual quality of rendered artifacts.</p>
+<p>Additional tests cover blind randomization boundaries, duplicate voting, premature answer revelation, abstention, cumulative scoring, synchronized camera orbit, zoom, reset, responsive layout, JSON downloads and measurement cancellation.</p>
+<h2>4. Final test execution results</h2>
+<div class="pair"><div class="node"><span class="muted">Original v0.2</span><h3 class="bad">2 failures</h3><div class="stack"><i style="width:81.25%;background:#39a777"></i><i style="width:6.25%;background:#ea6e6e"></i><i style="width:12.5%;background:#8292a8"></i></div><p>26 passed · 2 failed · 4 skipped</p>15.96 seconds</div><div class="node"><span class="muted">Candidate v0.2.1</span><h3 class="good">31 passed</h3><div class="stack"><i style="width:96.875%;background:#39a777"></i><i style="width:3.125%;background:#8292a8"></i></div><p>31 passed · 0 failed · 1 skipped</p>29.86 seconds</div></div>
+
+<p><strong>Verification limitations:</strong> the sandbox blocked normal localhost navigation and external dependency retrieval. A separate WebGL2 capability check also failed. The application logic was therefore executed through Chromium using offline document injection and a minimal Three.js test double.</p>
+<p>The genuine WebGL rendering suite, pixel-level visual regression, hardware GPU measurements and GitHub Actions execution remain unverified. The supplied offline screenshots document the UI but contain intentionally blank rendering canvases.</p>
+<h2>5. Download the complete implementation</h2>
+<p><a href="archives/3dael-verification-v0.2.1.zip">Download the original 147-file implementation archive (5.7 MB)</a>. Source code, tests, fixtures, screenshots, JSON exports, CI workflow and execution evidence are included. The same files are unpacked in this separate repository, except for the documented relocation of the proposed CI workflow and publication additions.</p>
+<table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="README.md">README.md</a></td>
+  <td>Architecture and installation instructions</td>
+</tr>
+<tr>
+  <td><a href="RESULTS.md">RESULTS.md</a></td>
+  <td>Actual execution results and limitations</td>
+</tr>
+<tr>
+  <td><a href="lab.candidate.html">lab.candidate.html</a></td>
+  <td>Proposed v0.2.1 laboratory</td>
+</tr>
+<tr>
+  <td><a href="lab.original.html">lab.original.html</a></td>
+  <td>Byte-identical upstream source snapshot</td>
+</tr>
+<tr>
+  <td><a href="tests/test_lab.py">Playwright test suite</a></td>
+  <td>Parameterized regression tests</td>
+</tr>
+<tr>
+  <td><a href="proposed.patch">Proposed patch</a></td>
+  <td>Changes relative to the original</td>
+</tr>
+<tr>
+  <td><a href="proposed-ci/3dael-verification.yml">Proposed CI workflow</a></td>
+  <td>GitHub Actions verification pipeline</td>
+</tr>
+<tr>
+  <td><a href="evidence/candidate-stub.xml">JUnit results</a></td>
+  <td>Machine-readable test results</td>
+</tr>
+<tr>
+  <td><a href="evidence/candidate-stub/benchmark-0.json">Performance JSON evidence</a></td>
+  <td>Raw timing samples and statistics</td>
+</tr>
+<tr>
+  <td><a href="evidence/index.html">Evidence gallery and file index</a></td>
+  <td>All original screenshots, exports, logs and traces</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Run locally</h2>
+<p>From Git Bash or a Linux terminal, after extracting the archive:</p>
+<pre><code class="language-bash">cd 3dael-verification
+pip install -r requirements.txt
+python -m playwright install chromium
+python tools/build_candidate.py
+</code></pre>
+<p>Run the offline regression suite:</p>
+<pre><code class="language-bash">THREE_MODE=stub LAB_TARGET=candidate pytest -v
+</code></pre>
+<p>Run the genuine Three.js/WebGL suite:</p>
+<pre><code class="language-bash">npm install --no-save three@0.170.0
+THREE_MODE=real \
+THREE_MODULE=node_modules/three/build/three.module.js \
+LAB_TARGET=candidate \
+pytest -v
+</code></pre>
+<p>Reproduce the original stale-export defect:</p>
+<pre><code class="language-bash">THREE_MODE=stub LAB_TARGET=original \
+pytest -v -k stale_export
+</code></pre>
+<p>The last command is expected to fail. That intentional red test establishes that the regression harness detects the original defect rather than merely passing the corrected implementation.</p>
+<h2>7. What's Next — 3DAEL v0.3</h2>
+<p>The next architectural leap should be to turn 3DAEL into an <strong>executable specification language for 3D artifact quality</strong>, rather than simply expanding its collection of examples.</p>
+<table>
+<thead>
+<tr>
+  <th>Proposed capability</th>
+  <th>Engineering value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Mutation testing</td>
+  <td>Inject defects and measure whether verification oracles detect them</td>
+</tr>
+<tr>
+  <td>Metamorphic testing</td>
+  <td>Establish invariants under camera, scale, lighting and coordinate transformations</td>
+</tr>
+<tr>
+  <td>Visual regression</td>
+  <td>Compare rendered artifacts across revisions</td>
+</tr>
+<tr>
+  <td>Agent-generated artifacts</td>
+  <td>Evaluate externally generated Three.js applications</td>
+</tr>
+<tr>
+  <td>Multimodal judge calibration</td>
+  <td>Measure AI judge agreement against objective oracles</td>
+</tr>
+<tr>
+  <td>TLA+ trial-state specification</td>
+  <td>Formally verify scoring, trial identity and evidence provenance</td>
+</tr>
+<tr>
+  <td>Automated repair loop</td>
+  <td>Detect defects, generate corrections and verify improvements</td>
+</tr>
+<tr>
+  <td>Quality leaderboard</td>
+  <td>Compare coding agents across the 12 dimensions</td>
+</tr>
+</tbody>
+</table>
+<p>The most consequential metric to introduce is <strong>mutation detection rate</strong>:</p>
+<div class="equation">MDR = injected defects correctly detected / total injected defects</div>
+
+<p>This would allow 3DAEL to evaluate not only 3D artifacts, but also the effectiveness of its own evaluation system. That is the foundation for a self-improving 3D artifact engineering harness.</p>
+<p><strong>Original repository status: unchanged.</strong> The verification work did not make commits, pushes, branches, deployments or workflow installations in the original 3DAEL repository. Publication in this separate repository does not constitute adoption of the candidate or a fresh test run.</p>
+<footer>3DAEL verification harness · v0.2.1 candidate · Recorded evidence: December 5, 2026</footer></main></body></html>

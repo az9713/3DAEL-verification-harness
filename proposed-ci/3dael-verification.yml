@@ -1,0 +1,63 @@
+# PROPOSED: place this file in the repository root .github/workflows/ directory.
+# Place the bundle (excluding this workflow and generated evidence) under verification/.
+name: 3DAEL verification
+on:
+  pull_request:
+    paths: ['lab.html', 'verification/**', '.github/workflows/3dael-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: verification
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Fetch pinned Three.js and use local interception
+        run: npm install --no-save --ignore-scripts three@0.170.0
+      - name: Prepare target (exact original or already adopted candidate)
+        run: |
+          if cmp -s ../lab.html lab.candidate.html; then
+            echo 'Candidate already adopted; testing live checkout.'
+            cp ../lab.html lab.candidate.html
+          else
+            python tools/build_candidate.py ../lab.html lab.candidate.html
+          fi
+      - name: Candidate offline state machine
+        env:
+          THREE_MODE: stub
+          LAB_TARGET: candidate
+        run: pytest -q --junitxml=evidence/ci-stub.xml
+      - name: Candidate real Three.js and WebGL
+        env:
+          THREE_MODE: real
+          LAB_TARGET: candidate
+          THREE_MODULE: node_modules/three/build/three.module.js
+        run: pytest -q --junitxml=evidence/ci-real.xml
+      - name: Verify expected failure on immutable upstream fixture
+        env:
+          THREE_MODE: stub
+          LAB_TARGET: original
+        run: |
+          set +e
+          pytest -q -k stale_export --junitxml=evidence/ci-original.xml
+          rc=$?
+          set -e
+          test "$rc" = 1
+          python -c "import xml.etree.ElementTree as E; r=E.parse('evidence/ci-original.xml'); f=r.find('.//failure'); assert f is not None and 'stale judgment' in f.attrib.get('message','')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 3dael-verification-evidence
+          path: verification/evidence/

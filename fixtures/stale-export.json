@@ -1,0 +1,1 @@
+{"steps":["open blind GEO-01 with defect A","vote B","export","randomize same criterion with defect B","export without voting"],"original":{"trial":{"criterion":"GEO-01","choice":"B","defect":"A","correct":true}},"candidate":{"trial":null,"historyLength":1,"currentTrialId":2}}

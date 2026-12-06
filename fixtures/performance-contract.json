@@ -1,0 +1,1 @@
+{"method":"sequential-single-renderer-crossover-v1","orders":[["A","B","B","A"],["B","A","A","B"]],"warmupFrames":20,"samplesPerBlock":60,"samplesPerSide":120,"stallMs":28,"stallEvery":5,"expectedRenderCallsPerBlock":80,"note":"Timing thresholds are diagnostic, not a deterministic CI assertion."}

@@ -1,0 +1,110 @@
+[
+  {
+    "index": 0,
+    "id": "GEO-01",
+    "name": "Geometry",
+    "oracle": "segments",
+    "baseline": [
+      48,
+      32
+    ],
+    "defect": [
+      7,
+      5
+    ]
+  },
+  {
+    "index": 1,
+    "id": "MAT-01",
+    "name": "Materials",
+    "oracle": "roughness",
+    "baseline": 0.65,
+    "defect": 0.04
+  },
+  {
+    "index": 2,
+    "id": "LGT-01",
+    "name": "Lighting",
+    "oracle": "shadow",
+    "baseline": true,
+    "defect": false
+  },
+  {
+    "index": 3,
+    "id": "CAM-01",
+    "name": "Composition",
+    "oracle": "distance",
+    "baseline": 6,
+    "defect": 2.1
+  },
+  {
+    "index": 4,
+    "id": "ART-01",
+    "name": "Art direction",
+    "oracle": "boxColors",
+    "baseline": [
+      7572907,
+      7572907
+    ],
+    "defect": [
+      16776960,
+      16711935
+    ]
+  },
+  {
+    "index": 5,
+    "id": "SPA-01",
+    "name": "Spatial coherence",
+    "oracle": "height",
+    "baseline": 0.75,
+    "defect": 1.45
+  },
+  {
+    "index": 6,
+    "id": "ANI-01",
+    "name": "Animation",
+    "oracle": "motion",
+    "baseline": "continuous sinusoid",
+    "defect": "discontinuous step"
+  },
+  {
+    "index": 7,
+    "id": "PHY-01",
+    "name": "Physical fidelity",
+    "oracle": "trajectory",
+    "baseline": 9.81,
+    "defect": 3
+  },
+  {
+    "index": 8,
+    "id": "INT-01",
+    "name": "Interactivity",
+    "oracle": "color",
+    "baseline": 14442570,
+    "defect": 5405650
+  },
+  {
+    "index": 9,
+    "id": "UX-01",
+    "name": "UI and UX",
+    "oracle": "cover",
+    "baseline": false,
+    "defect": true
+  },
+  {
+    "index": 10,
+    "id": "PERF-01",
+    "name": "Performance",
+    "oracle": "measurement",
+    "baseline": "no stall",
+    "defect": "28 ms every 5 renders"
+  },
+  {
+    "index": 11,
+    "id": "REQ-01",
+    "name": "Prompt adherence",
+    "oracle": "objectCount",
+    "baseline": 3,
+    "defect": 2
+  }
+]

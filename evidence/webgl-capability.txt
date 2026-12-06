@@ -1,0 +1,2 @@
+webgl2 context available: False
+Chromium 144.0.7559.96

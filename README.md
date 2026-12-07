@@ -1,6 +1,6 @@
 # 3DAEL v0.2 verification harness (proposed v0.2.1)
 
-A standalone, non-mutating verification bundle for [3DAEL lab.html](https://github.com/az9713/3dael/blob/main/lab.html). Original Git blob SHA-1: `3a6e058f92a2c85e08354b6d5f3c9d31ba90cba5`. `lab.original.html` is byte-identical to the fetched GitHub blob; `lab.candidate.html` is the locally patched implementation. No write was performed to the original 3DAEL repository. This separate repository contains the verification implementation.
+The verification suite now lives in [az9713/3dael](https://github.com/az9713/3dael) under `verification/`. The commit that added it is [`7ba8330d7f1807010ed6ac9b0c60d637b446d923`](https://github.com/az9713/3dael/commit/7ba8330d7f1807010ed6ac9b0c60d637b446d923). This repository stays so older links still resolve.
 
 ## Project links
 
